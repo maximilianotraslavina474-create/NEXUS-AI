@@ -111,6 +111,89 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
+// ---- Chat entre jugadores (tiempo real con Server-Sent Events) ----
+const roomClients = new Set();
+const roomHistory = [];
+const ROOM_HISTORY_MAX = 50;
+const sendLog = new Map();
+
+function cleanText(value, max) {
+  return String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+}
+
+function roomBroadcast(event, data) {
+  const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const client of roomClients) client.write(payload);
+}
+
+app.get("/api/room/stream", (req, res) => {
+  res.set({
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no"
+  });
+  res.flushHeaders();
+  res.write(`retry: 3000\n\n`);
+  res.write(`event: history\ndata: ${JSON.stringify(roomHistory)}\n\n`);
+
+  roomClients.add(res);
+  roomBroadcast("presence", { online: roomClients.size });
+
+  const heartbeat = setInterval(() => res.write(": ping\n\n"), 20000);
+  req.on("close", () => {
+    clearInterval(heartbeat);
+    roomClients.delete(res);
+    roomBroadcast("presence", { online: roomClients.size });
+  });
+});
+
+app.post("/api/room/send", (req, res) => {
+  const now = Date.now();
+  const ip = req.ip || "anon";
+  const recent = (sendLog.get(ip) || []).filter((t) => now - t < 10000);
+
+  if (recent.length >= 8 || (recent.length && now - recent[recent.length - 1] < 600)) {
+    return res.status(429).json({ error: "Vas muy rápido, espera un momento." });
+  }
+
+  const name = cleanText(req.body?.name, 16) || "Jugador";
+  const text = cleanText(req.body?.text, 200);
+  const sender = cleanText(req.body?.sender, 40);
+
+  if (!text) {
+    return res.status(400).json({ error: "El mensaje está vacío." });
+  }
+
+  recent.push(now);
+  sendLog.set(ip, recent);
+
+  const message = {
+    id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+    sender,
+    name,
+    text,
+    time: now
+  };
+
+  roomHistory.push(message);
+  if (roomHistory.length > ROOM_HISTORY_MAX) roomHistory.shift();
+  roomBroadcast("message", message);
+
+  res.json({ ok: true });
+});
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, times] of sendLog) {
+    if (!times.some((t) => now - t < 10000)) sendLog.delete(ip);
+  }
+}, 60000).unref();
+
 // Vercel utiliza esta exportación
 export default app;
 
