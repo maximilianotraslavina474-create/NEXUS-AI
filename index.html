@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090e1b">
+  <title>NEXUS AI</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark">N</span><span>NEXUS <b>AI</b></span></div>
+      <button id="newChat" class="new-chat">＋ Nueva conversación</button>
+      <div class="side-label">ESPACIO DE TRABAJO</div>
+      <button class="nav-item active" data-view="chat"><span>◈</span> Chat inteligente</button>
+      <button class="nav-item" data-view="lab"><span>⌘</span> Laboratorio de código</button>
+      <div class="side-label">HERRAMIENTAS</div>
+      <button class="nav-item" data-mode="code"><span>⌗</span> Asistente de programación</button>
+      <button class="nav-item" data-mode="ideas"><span>✧</span> Ideas para videojuegos</button>
+      <div class="sidebar-note">
+        <div class="status-line"><i id="statusDot"></i><span id="connection">Comprobando conexión…</span></div>
+        <small>Versión 1.1 · Prototipo</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuButton" class="mobile-menu" aria-label="Abrir menú">☰</button>
+        <div><span class="eyebrow">TU ASISTENTE PERSONAL</span><h1 id="pageTitle">Chat inteligente</h1></div>
+        <span class="model-tag">NEXUS AI <b> BETA</b></span>
+      </header>
+
+      <section id="chatView" class="view active">
+        <div id="messages" class="messages">
+          <div class="welcome">
+            <div class="orb">✦</div>
+            <p class="eyebrow">BIENVENIDO A NEXUS</p>
+            <h2>¿Qué vamos a crear hoy?</h2>
+            <p class="muted">Preguntame, compartí una idea o empecemos a programar.</p>
+            <div class="suggestions">
+              <button data-prompt="Enseñame JavaScript desde cero con ejemplos prácticos.">Aprender programación <span>↗</span></button>
+              <button data-prompt="Diseñemos un videojuego 3D de mundo abierto por etapas.">Crear un videojuego <span>↗</span></button>
+              <button data-prompt="Ayudame a corregir y mejorar este código. Explicame los cambios.">Corregir código <span>↗</span></button>
+            </div>
+          </div>
+        </div>
+        <form id="chatForm" class="composer">
+          <textarea id="prompt" rows="1" placeholder="Escribí tu mensaje para NEXUS AI…" required></textarea>
+          <div class="composer-bottom">
+            <span class="hint">La IA puede cometer errores. Revisá el código antes de usarlo.</span>
+            <button id="sendButton" type="submit">Enviar <span>↑</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section id="labView" class="view lab-view">
+        <div class="lab-intro">
+          <div><span class="eyebrow">ENTORNO DE DESARROLLO</span><h2>Laboratorio de código</h2><p class="muted">Escribí HTML, CSS y JavaScript y mirá el resultado en la vista previa.</p></div>
+          <button id="resetCode" class="secondary-button">Restablecer ejemplo</button>
+        </div>
+        <div class="lab-grid">
+          <div class="editor-panel">
+            <div class="editor-head"><span>ARCHIVOS DEL PROYECTO</span><span class="save-state" id="saveState">Guardado local</span></div>
+            <div class="tabs">
+              <button class="tab active" data-editor="html">index.html</button>
+              <button class="tab" data-editor="css">styles.css</button>
+              <button class="tab" data-editor="js">script.js</button>
+            </div>
+            <textarea id="codeEditor" class="code-editor" spellcheck="false" aria-label="Editor de código"></textarea>
+            <div class="editor-actions">
+              <span id="editorLanguage">HTML</span>
+              <button id="runCode" class="primary-button">▶ Ejecutar vista previa</button>
+            </div>
+          </div>
+          <div class="preview-panel">
+            <div class="preview-head"><span>VISTA PREVIA</span><span class="preview-live"><i></i> LOCAL</span></div>
+            <iframe id="preview" title="Vista previa del proyecto" sandbox="allow-scripts"></iframe>
+            <div class="preview-footer">
+              <span>El código se ejecuta aislado en esta vista previa.</span>
+              <button id="downloadProject" class="secondary-button">↓ Descargar HTML</button>
+            </div>
+          </div>
+        </div>
+        <p class="lab-warning">Consejo: probá primero proyectos pequeños. La vista previa no tiene acceso a tus archivos personales ni a las claves del servidor.</p>
+      </section>
+      <footer>Construí ideas. Aprendé tecnología. Creá con NEXUS.</footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
