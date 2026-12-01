@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 import express from "express";
 import path from "node:path";
@@ -8,7 +9,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+
+// Archivos de la aplicación web
+app.use(express.static(__dirname, { dotfiles: "deny" }));
 
 app.get("/api/status", (_req, res) => {
   res.json({
@@ -21,15 +24,19 @@ app.get("/api/status", (_req, res) => {
 app.post("/api/chat", async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
+
     if (!apiKey) {
       return res.status(503).json({
-        error: "Falta configurar GEMINI_API_KEY en el archivo .env. Consultá la guía INICIO.md."
+        error: "Falta configurar GEMINI_API_KEY en Vercel."
       });
     }
 
     const messages = req.body?.messages;
+
     if (!Array.isArray(messages) || messages.length === 0) {
-      return res.status(400).json({ error: "No se recibió ningún mensaje." });
+      return res.status(400).json({
+        error: "No se recibió ningún mensaje."
+      });
     }
 
     const contents = messages
@@ -41,10 +48,13 @@ app.post("/api/chat", async (req, res) => {
       }));
 
     if (!contents.length || contents.at(-1).role !== "user") {
-      return res.status(400).json({ error: "El último mensaje debe ser del usuario." });
+      return res.status(400).json({
+        error: "El último mensaje debe ser del usuario."
+      });
     }
 
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
     const endpoint =
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
@@ -56,11 +66,10 @@ app.post("/api/chat", async (req, res) => {
           parts: [{
             text: [
               "Tu nombre es NEXUS AI. Respondés en español salvo que te pidan otro idioma.",
-              "Sos un asistente especializado en programación, desarrollo de videojuegos, tecnología y aprendizaje.",
-              "Cuando escribas código, entregá ejemplos completos, indicá en qué archivo colocarlos y explicá cómo probarlos.",
-              "No afirmes que ejecutaste, probaste o verificaste código si no lo hiciste.",
-              "Si el usuario pregunta por información actual y no tenés una herramienta de búsqueda conectada, aclaralo y no inventes fuentes.",
-              "Priorizá soluciones seguras y explicaciones claras para principiantes."
+              "Sos un asistente especializado en programación, videojuegos, tecnología y aprendizaje.",
+              "Cuando escribas código, entregá ejemplos completos y explicá cómo probarlos.",
+              "No afirmes que ejecutaste código si no lo hiciste.",
+              "No inventes fuentes ni información."
             ].join(" ")
           }]
         },
@@ -77,7 +86,7 @@ app.post("/api/chat", async (req, res) => {
     if (!upstream.ok) {
       console.error("Gemini API error:", data);
       return res.status(upstream.status).json({
-        error: data?.error?.message || "El proveedor de IA rechazó la solicitud."
+        error: data?.error?.message || "Error del proveedor de IA."
       });
     }
 
@@ -87,17 +96,28 @@ app.post("/api/chat", async (req, res) => {
       .trim();
 
     if (!answer) {
-      return res.status(502).json({ error: "La IA no devolvió una respuesta de texto." });
+      return res.status(502).json({
+        error: "La IA no devolvió una respuesta."
+      });
     }
 
     res.json({ answer });
+
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "No se pudo conectar con el servicio de IA. Revisá tu conexión." });
+    res.status(500).json({
+      error: "No se pudo conectar con el servicio de IA."
+    });
   }
 });
 
-const port = Number(process.env.PORT) || 3000;
-app.listen(port, "0.0.0.0", () => {
-  console.log(`NEXUS AI listo en http://localhost:${port}`);
-});
+// Vercel utiliza esta exportación
+export default app;
+
+// Ejecución local
+if (process.env.NODE_ENV !== "production") {
+  const port = Number(process.env.PORT) || 3000;
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`NEXUS AI listo en el puerto ${port}`);
+  });
+      }
