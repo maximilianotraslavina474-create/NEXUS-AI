@@ -15,6 +15,7 @@
       <div class="side-label">ESPACIO DE TRABAJO</div>
       <button class="nav-item active" data-view="chat"><span>◈</span> Chat inteligente</button>
       <button class="nav-item" data-view="lab"><span>⌘</span> Laboratorio de código</button>
+      <button class="nav-item" data-view="game"><span>▲</span> Nexus Runner</button>
       <div class="side-label">HERRAMIENTAS</div>
       <button class="nav-item" data-mode="code"><span>⌗</span> Asistente de programación</button>
       <button class="nav-item" data-mode="ideas"><span>✧</span> Ideas para videojuegos</button>
@@ -84,9 +85,37 @@
         </div>
         <p class="lab-warning">Consejo: probá primero proyectos pequeños. La vista previa no tiene acceso a tus archivos personales ni a las claves del servidor.</p>
       </section>
+
+      <section id="gameView" class="view game-view">
+        <div class="lab-intro">
+          <div><span class="eyebrow">MINIJUEGO</span><h2>Nexus Runner</h2><p class="muted">Esquivá los meteoritos, atrapá los orbes de energía y superá tu récord.</p></div>
+          <button id="gamePause" class="secondary-button" disabled>Pausa</button>
+        </div>
+        <dl class="game-hud">
+          <div><dt>PUNTOS</dt><dd id="gameScore">0</dd></div>
+          <div><dt>RÉCORD</dt><dd id="gameBest">0</dd></div>
+          <div><dt>NIVEL</dt><dd id="gameLevel">1</dd></div>
+          <div><dt>VIDAS</dt><dd id="gameLives">3 / 3</dd></div>
+        </dl>
+        <div id="gameStage" class="game-stage">
+          <canvas id="gameCanvas" role="img" aria-label="Área de juego: una nave esquiva meteoritos que caen y recoge orbes de energía"></canvas>
+          <div id="gameOverlay" class="game-overlay">
+            <p class="eyebrow">NEXUS RUNNER</p>
+            <h3 id="gameOverlayTitle">¿Listo para despegar?</h3>
+            <p id="gameOverlayText" class="muted">Cada orbe suma 50 puntos. El ritmo sube cada 15 segundos.</p>
+            <button id="gameStart" class="primary-button">Empezar partida</button>
+            <ul class="game-keys">
+              <li><kbd>←</kbd><kbd>→</kbd> o <kbd>A</kbd><kbd>D</kbd> para moverte</li>
+              <li><kbd>P</kbd> para pausar</li>
+              <li>Mouse o dedo: deslizá sobre el juego</li>
+            </ul>
+          </div>
+        </div>
+      </section>
       <footer>Construí ideas. Aprendé tecnología. Creá con NEXUS.</footer>
     </main>
   </div>
+  <script src="/game.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
