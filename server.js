@@ -41,7 +41,7 @@ app.post("/api/chat", async (req, res) => {
 
     const contents = messages
       .filter(m => ["user", "model"].includes(m.role) && typeof m.text === "string")
-      .slice(-20)
+      .slice(-100)
       .map(m => ({
         role: m.role,
         parts: [{ text: m.text.slice(0, 16000) }]
@@ -76,7 +76,7 @@ app.post("/api/chat", async (req, res) => {
         contents,
         generationConfig: {
           temperature: 0.65,
-          maxOutputTokens: 4096
+          maxOutputTokens: 8192
         }
       })
     });
