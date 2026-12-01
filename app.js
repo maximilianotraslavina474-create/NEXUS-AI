@@ -104,13 +104,16 @@ function switchView(view) {
   activeView = view;
   document.querySelector("#chatView").classList.toggle("active", view === "chat");
   document.querySelector("#labView").classList.toggle("active", view === "lab");
+  document.querySelector("#gameView").classList.toggle("active", view === "game");
   document.querySelectorAll("[data-view]").forEach(button =>
     button.classList.toggle("active", button.dataset.view === view)
   );
-  document.querySelector("#pageTitle").textContent =
-    view === "chat" ? "Chat inteligente" : "Laboratorio de código";
+  const titles = { chat: "Chat inteligente", lab: "Laboratorio de código", game: "Nexus Runner" };
+  document.querySelector("#pageTitle").textContent = titles[view];
   document.querySelector("#sidebar").classList.remove("open");
   if (view === "lab") runPreview();
+  if (view === "game") window.nexusGame?.show();
+  else window.nexusGame?.hide();
 }
 
 async function checkStatus() {
